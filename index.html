@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DHL Warehouse Floor Plan</title>
+  <style>
+    :root {
+      --dhl-yellow: #ffcc00;
+      --dhl-red: #d40511;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--dhl-yellow);
+      border-bottom: 4px solid var(--dhl-red);
+      padding: 1rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .dhl-logo {
+      font-weight: 900;
+      font-style: italic;
+      font-size: 1.6rem;
+      color: var(--dhl-red);
+      letter-spacing: -1px;
+    }
+
+    .brand span {
+      font-weight: 600;
+      font-size: 1.05rem;
+      color: var(--ink);
+    }
+
+    .search-box {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .search-box input {
+      padding: 0.5rem 0.75rem;
+      border: 2px solid var(--ink);
+      border-radius: 6px;
+      font-size: 0.9rem;
+      width: 220px;
+    }
+
+    .search-box button {
+      padding: 0.5rem 0.9rem;
+      background: var(--dhl-red);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 1.5rem auto;
+      padding: 0 1rem;
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 900px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    .map-wrapper {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .map-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .warehouse-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: 90px 140px 100px 95px;
+      gap: 10px;
+      background: #e2e8f0;
+      padding: 12px;
+      border: 3px solid #334155;
+      border-radius: 8px;
+      position: relative;
+    }
+
+    .zone {
+      border-radius: 6px;
+      padding: 0.6rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      border: 2px solid rgba(0, 0, 0, 0.18);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .zone:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    }
+
+    .zone.active {
+      outline: 4px solid var(--dhl-red);
+      outline-offset: 1px;
+      transform: scale(1.02);
+    }
+
+    .zone small {
+      font-weight: 500;
+      font-size: 0.7rem;
+      margin-top: 2px;
+      opacity: 0.85;
+    }
+
+    /* Zone Colors */
+    .dock { background: #fde047; color: #1e293b; }
+    .bay { background: #bfdbfe; color: #1e3a8a; }
+    .storage { background: #e2e8f0; color: #0f172a; border-style: dashed; border-color: #475569; }
+    .mhe { background: #fed7aa; color: #7c2d12; }
+    .safety { background: #dcfce7; color: #14532d; border-color: #16a34a; }
+    .office { background: #f3e8ff; color: #581c87; }
+
+    /* Span Layouts */
+    .storage-a { grid-column: 1 / 3; }
+    .storage-b { grid-column: 3 / 5; }
+    .mhe-zone { grid-column: 1 / 3; }
+    .safety-zone { grid-column: 3 / 4; }
+    .office-zone { grid-column: 4 / 5; }
+    .bay-area { grid-column: 1 / 5; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: transparent; padding: 0; border: none; }
+
+    .panel {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .panel h2 {
+      font-size: 1.1rem;
+      border-bottom: 2px solid var(--dhl-yellow);
+      padding-bottom: 0.4rem;
+    }
+
+    .detail-box {
+      background: #f8fafc;
+      border-left: 4px solid var(--dhl-red);
+      padding: 0.85rem;
+      border-radius: 4px;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: #dcfce7;
+      color: #166534;
+      margin-top: 0.4rem;
+    }
+
+    .legend {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.45rem;
+      font-size: 0.78rem;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      border: 1px solid rgba(0,0,0,0.2);
+    }
+
+    .safety-banner {
+      margin-top: 0.75rem;
+      background: #14532d;
+      color: #fff;
+      padding: 0.6rem 0.9rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="dhl-logo">DHL</div>
+      <span>Warehouse Floor Plan — Building A</span>
+    </div>
+    <div class="search-box">
+      <input id="searchInput" type="text" placeholder="Search e.g. Dock 2, MHE, Rack A..." />
+      <button onclick="searchZone()">Find</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="map-wrapper">
+      <div class="map-title">Click any area on the map to inspect details</div>
+
+      <div class="warehouse-grid">
+        <!-- Row 1: Loading Docks -->
+        <div class="zone dock" data-id="dock1" onclick="selectZone(this)">Dock 1<small>Inbound</small></div>
+        <div class="zone dock" data-id="dock2" onclick="selectZone(this)">Dock 2<small>Inbound</small></div>
+        <div class="zone dock" data-id="dock3" onclick="selectZone(this)">Dock 3<small>Outbound</small></div>
+        <div class="zone dock" data-id="dock4" onclick="selectZone(this)">Dock 4<small>Outbound</small></div>
+
+        <!-- Row 2: Bulk & Rack Storage -->
+        <div class="zone storage storage-a" data-id="rackA" onclick="selectZone(this)">
+          Storage Space — Rack A (A1–A12)
+          <small>Pallet Racking • Fast-Moving Stock</small>
+        </div>
+        <div class="zone storage storage-b" data-id="rackB" onclick="selectZone(this)">
+          Storage Space — Rack B (B1–B12)
+          <small>High-Bay Racking • Bulk Reserve</small>
+        </div>
+
+        <!-- Row 3: Bay / Staging Area -->
+        <div class="bay-area">
+          <div class="zone bay" data-id="bay1" onclick="selectZone(this)">Bay Area 1<small>Inbound Staging</small></div>
+          <div class="zone bay" data-id="bay2" onclick="selectZone(this)">Bay Area 2<small>QC &amp; Sorting</small></div>
+          <div class="zone bay" data-id="bay3" onclick="selectZone(this)">Bay Area 3<small>Dispatch / Loading</small></div>
+        </div>
+
+        <!-- Row 4: MHE, Safety Board & Office -->
+        <div class="zone mhe mhe-zone" data-id="mhe" onclick="selectZone(this)">
+          MHE Parking &amp; Charging Area
+          <small>Forklifts • Reach Trucks • Pallet Jacks</small>
+        </div>
+        <div class="zone safety safety-zone" data-id="safety" onclick="selectZone(this)">
+          Safety Sign Board
+          <small>PPE • Fire Exit • Zero Harm</small>
+        </div>
+        <div class="zone office office-zone" data-id="office" onclick="selectZone(this)">
+          Dispatch Office
+          <small>WMS Desk &amp; Entry</small>
+        </div>
+      </div>
+
+      <div class="safety-banner">
+        <span>⚠ Mandatory PPE: High-Vis Vest &amp; Safety Shoes</span>
+        <span>Speed Limit: 5 km/h</span>
+        <span>Fire Assembly Point: Gate B</span>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <h2>Zone Details</h2>
+      <div class="detail-box" id="detailBox">
+        <strong>Select a zone</strong><br />
+        Click any dock, storage rack, bay area, MHE zone, or safety sign board on the map to view its status and details.
+      </div>
+
+      <h2>Legend</h2>
+      <div class="legend">
+        <div class="legend-item"><span class="swatch" style="background:#fde047"></span> Loading Docks</div>
+        <div class="legend-item"><span class="swatch" style="background:#e2e8f0"></span> Storage Racks</div>
+        <div class="legend-item"><span class="swatch" style="background:#bfdbfe"></span> Bay / Staging</div>
+        <div class="legend-item"><span class="swatch" style="background:#fed7aa"></span> MHE Parking</div>
+        <div class="legend-item"><span class="swatch" style="background:#dcfce7"></span> Safety Board</div>
+        <div class="legend-item"><span class="swatch" style="background:#f3e8ff"></span> Office / Entry</div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const zoneData = {
+      dock1: { title: "Dock 1 — Inbound", desc: "Active unloading for incoming supplier freight. Wheel chocks and dock lock engaged.", status: "Occupied • 75% Unloaded" },
+      dock2: { title: "Dock 2 — Inbound", desc: "Reserved for scheduled parcel delivery arriving at 15:30.", status: "Available" },
+      dock3: { title: "Dock 3 — Outbound", desc: "Loading regional express shipments for North route.", status: "Loading in Progress" },
+      dock4: { title: "Dock 4 — Outbound", desc: "Standby dock ready for evening dispatch wave.", status: "Available" },
+      rackA: { title: "Storage Space — Rack A (A1–A12)", desc: "4-level selective pallet racking for high-turnover SKUs and pick faces.", status: "82% Full (98 / 120 Pallets)" },
+      rackB: { title: "Storage Space — Rack B (B1–B12)", desc: "High-bay reserve storage for bulk pallets and seasonal overflow.", status: "64% Full (77 / 120 Pallets)" },
+      bay1: { title: "Bay Area 1 — Inbound Staging", desc: "Temporary floor staging for pallets waiting to be scanned and put away.", status: "14 Pallets Waiting" },
+      bay2: { title: "Bay Area 2 — QC & Sorting", desc: "Quality check, relabeling, and damaged-goods inspection zone.", status: "Clear / Active" },
+      bay3: { title: "Bay Area 3 — Dispatch Staging", desc: "Outbound orders marshaled by route prior to truck loading.", status: "22 Pallets Ready" },
+      mhe: { title: "MHE Parking & Charging Area", desc: "Dedicated charging bays for 4 electric forklifts, 2 reach trucks, and 6 powered pallet jacks. Clear pedestrian walkway marked.", status: "All Units Docked / Charging" },
+      safety: { title: "Safety Sign Board & First Aid", desc: "Displays daily safety briefing, PPE rules (vest, safety shoes, gloves), emergency contacts, eyewash station, and fire extinguisher location.", status: "Inspection Up to Date" },
+      office: { title: "Dispatch Office & Main Entry", desc: "Warehouse Management System (WMS) desk, driver sign-in window, and visitor PPE station.", status: "Staffed" }
+    };
+
+    function selectZone(el) {
+      document.querySelectorAll('.zone').forEach(z => z.classList.remove('active'));
+      el.classList.add('active');
+      const info = zoneData[el.dataset.id];
+      document.getElementById('detailBox').innerHTML = `
+        <strong>${info.title}</strong><br/>
+        <p style="margin-top:0.4rem">${info.desc}</p>
+        <span class="badge">${info.status}</span>
+      `;
+    }
+
+    function searchZone() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      if (!q) return;
+      const zones = Array.from(document.querySelectorAll('.zone'));
+      const match = zones.find(z => {
+        const info = zoneData[z.dataset.id];
+        return z.textContent.toLowerCase().includes(q) || info.title.toLowerCase().includes(q) || info.desc.toLowerCase().includes(q);
+      });
+      if (match) {
+        selectZone(match);
+        match.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else {
+        document.getElementById('detailBox').innerHTML = `<strong>No match found</strong><br/>Try searching for "Dock", "Rack A", "Bay", "MHE", or "Safety".`;
+      }
+    }
+  </script>
+</body>
+</html>
